@@ -11,6 +11,9 @@ import {
   enabledAiVaultAgents,
   readAiVaultViewOptions,
   writeAiVaultViewOptions,
+  aiVaultPinMatchesProviderSession,
+  aiVaultTerminalPinKey,
+  AI_VAULT_PINNED_SESSIONS_MAX,
   type AiVaultViewOptions
 } from './ai-vault-view-options-persistence'
 import type { AiVaultSessionLimit } from '../session-list/ai-vault-session-limit'
@@ -50,6 +53,38 @@ function updateOptions(update: AiVaultViewOptionsUpdate): void {
   }
 }
 
+/** Newest pin first so the Pinned group lists recency and the cap drops the oldest. */
+function togglePinnedEntry(matches: (pin: string) => boolean, added: string): void {
+  updateOptions((current) => {
+    const remaining = current.pinnedSessions.filter((pin) => !matches(pin))
+    return remaining.length === current.pinnedSessions.length
+      ? { ...current, pinnedSessions: [added, ...remaining].slice(0, AI_VAULT_PINNED_SESSIONS_MAX) }
+      : { ...current, pinnedSessions: remaining }
+  })
+}
+
+/** Row menu's pin: the full history id. */
+export function toggleAiVaultPinnedSession(id: string): void {
+  togglePinnedEntry((pin) => pin === id, id)
+}
+
+/** Terminal menu's pin: only the provider session is known, so any stored shape naming it toggles off. */
+export function toggleAiVaultProviderSessionPin(agent: string, providerSessionId: string): void {
+  togglePinnedEntry(
+    (pin) => aiVaultPinMatchesProviderSession(pin, agent, providerSessionId),
+    aiVaultTerminalPinKey(agent, providerSessionId)
+  )
+}
+
+/** Pins outside React, for menus that only read them on click or in their own subscription. */
+export function getAiVaultPinnedSessions(): readonly string[] {
+  return getOptions().pinnedSessions
+}
+
+export function subscribeAiVaultPinnedSessions(listener: () => void): () => void {
+  return subscribe(listener)
+}
+
 function withAgentEnabled(
   disabledAgents: AiVaultAgent[],
   agent: AiVaultAgent,
@@ -84,11 +119,13 @@ export function usePersistedAiVaultViewOptions(localAgents?: readonly AiVaultAge
   group: AiVaultGroup
   hideEmptySessions: boolean
   sessionLimit: AiVaultSessionLimit
+  pinnedSessions: readonly string[]
   setSort: (sort: AiVaultSort) => void
   setSearchSort: (sort: AiVaultSearchSort) => void
   setGroup: (group: AiVaultGroup) => void
   setHideEmptySessions: (hide: boolean) => void
   setSessionLimit: (limit: AiVaultSessionLimit) => void
+  togglePinnedSession: (id: string) => void
   setAgentEnabled: (agent: AiVaultAgent, enabled: boolean) => void
   setAllAgentsEnabled: (enabled: boolean) => void
   resetViewOptions: () => void
@@ -129,6 +166,8 @@ export function usePersistedAiVaultViewOptions(localAgents?: readonly AiVaultAge
       ),
     []
   )
+  // Newest pin first so the Pinned group lists recency and the cap drops the oldest.
+  const togglePinnedSession = useCallback((id: string) => toggleAiVaultPinnedSession(id), [])
   const [localDisabledAgents, setLocalDisabledAgents] = useState(() =>
     localAgents ? AI_VAULT_AGENTS.filter((agent) => !localAgents.includes(agent)) : null
   )
@@ -152,6 +191,7 @@ export function usePersistedAiVaultViewOptions(localAgents?: readonly AiVaultAge
   const resetViewOptions = useCallback(() => {
     updateOptions((current) => ({
       ...createDefaultAiVaultViewOptions(),
+      pinnedSessions: current.pinnedSessions,
       ...(local ? { disabledAgents: current.disabledAgents } : {})
     }))
     if (local) {
@@ -168,11 +208,13 @@ export function usePersistedAiVaultViewOptions(localAgents?: readonly AiVaultAge
     group: options.group,
     hideEmptySessions: options.hideEmptySessions,
     sessionLimit: options.sessionLimit,
+    pinnedSessions: options.pinnedSessions,
     setSort,
     setSearchSort,
     setGroup,
     setHideEmptySessions,
     setSessionLimit,
+    togglePinnedSession,
     setAgentEnabled,
     setAllAgentsEnabled,
     resetViewOptions

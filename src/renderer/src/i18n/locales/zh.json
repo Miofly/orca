@@ -22495,7 +22495,9 @@
         "copyOrcaSessionId": "复制 Orca 会话 ID",
         "orcaSessionIdTooltip": "Orca 为此智能体分配的 ID，与智能体 CLI 自身的会话 ID 不同，智能体之间通过 Orca 用它来指代彼此",
         "orcaSessionIdCopied": "已复制 Orca 会话 ID",
-        "orcaSessionIdCopyFailed": "复制 Orca 会话 ID 失败"
+        "orcaSessionIdCopyFailed": "复制 Orca 会话 ID 失败",
+        "favoriteSession": "收藏会话",
+        "unfavoriteSession": "取消收藏"
       },
       "hostFile": {
         "updateHostForOutsideFiles": "更新 {{value0}} 上的 Orca 以打开其工作区之外的文件"

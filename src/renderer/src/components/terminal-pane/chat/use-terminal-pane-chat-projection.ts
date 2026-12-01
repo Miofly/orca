@@ -11,7 +11,8 @@ import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views
 import { makePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
 import {
   canPaneOfferAgentId,
-  resolvePaneAgentSessionId
+  resolvePaneAgentSessionId,
+  resolvePaneAgentType
 } from '../../../lib/agent-session/identity/pane-agent-session-id'
 import { canOwnerResolveSleepingAgentId } from '../../../lib/agent-session/identity/sleeping-agent-id-owner'
 import { canPaneOfferResumeInNewChat } from '../../tab-bar/session-actions/tab-session-history-switch'
@@ -134,12 +135,16 @@ export function useTerminalPaneChatProjection({
   const contextMenuCanToggleChat = canToggleChatForLeaf(contextMenuLeafId)
   const activeLeafId = activePane?.leafId ?? null
   // One subscription for both reads keeps the pane inside its store listener budget.
-  const { menuAgentSessionId, menuAgentIdAvailable, activePaneCanResumeInChat } =
+  const { menuAgentSessionId, menuAgentType, menuAgentIdAvailable, activePaneCanResumeInChat } =
     useAppStoreWithHostStatuses(
       (state, statuses) => ({
         menuAgentSessionId:
           contextMenu.open && contextMenuLeafId
             ? resolvePaneAgentSessionId(state, makePaneKey(tabId, contextMenuLeafId))
+            : null,
+        menuAgentType:
+          contextMenu.open && contextMenuLeafId
+            ? resolvePaneAgentType(state, makePaneKey(tabId, contextMenuLeafId))
             : null,
         menuAgentIdAvailable:
           contextMenu.open &&
@@ -168,6 +173,7 @@ export function useTerminalPaneChatProjection({
   }, [getContextMenuLeafId, toggleNativeChatForLeaf])
   return {
     menuAgentSessionId,
+    menuAgentType,
     menuAgentIdAvailable,
     chatLeafStillMounted,
     chatPane,

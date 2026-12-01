@@ -2,6 +2,7 @@ import { resolveTerminalPaneAppearance } from '../appearance/resolve-terminal-pa
 import { useForcedColorsPalette } from '@/hooks/theme/use-forced-colors-palette'
 import { useSshReconnectErrorOwnership } from '../errors/use-ssh-reconnect-error-ownership'
 import { useTerminalPaneChatProjection } from '../chat/use-terminal-pane-chat-projection'
+import { useTerminalPaneFavoriteSession } from '../context-menu/use-terminal-pane-favorite-session'
 
 import { agentLaunchPaneOutcomeForLeaf } from '../launch-outcome/agent-launch-pane-notice-text'
 import { terminalErrorForPane } from '../errors/terminal-error-accumulation'
@@ -82,6 +83,7 @@ export function useTerminalPaneProjection(controller: TerminalPaneMobileControll
 
   const {
     menuAgentSessionId,
+    menuAgentType,
     menuAgentIdAvailable,
     chatLeafStillMounted,
     chatPane,
@@ -120,6 +122,7 @@ export function useTerminalPaneProjection(controller: TerminalPaneMobileControll
     activePane,
     managedPanes
   })
+  const menuFavoriteSession = useTerminalPaneFavoriteSession(menuAgentType, menuAgentSessionId)
   return {
     effectiveAppearance,
     terminalBackground,
@@ -136,6 +139,7 @@ export function useTerminalPaneProjection(controller: TerminalPaneMobileControll
     visibleTerminalError,
     menuPaneHasCustomTitle,
     menuAgentIds: { sessionId: menuAgentSessionId, agentIdAvailable: menuAgentIdAvailable },
+    menuFavoriteSession,
     chatLeafStillMounted,
     chatPane,
     chatPanePtyId,

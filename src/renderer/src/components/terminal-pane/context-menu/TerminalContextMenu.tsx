@@ -14,6 +14,8 @@ import {
   Pencil,
   RotateCcw,
   SquareTerminal,
+  Star,
+  StarOff,
   TextSelect,
   X
 } from 'lucide-react'
@@ -42,6 +44,7 @@ import { TerminalQuickCommandsSubmenu } from '../quick-commands/TerminalQuickCom
 import { AddToChatSubmenu } from '../../native-chat/selection-quotes/AddToChatMenu'
 import type { TerminalPaneAgentIdCopy } from './terminal-pane-context-menu-types'
 import { CopyOrcaIdMenuItem } from '../../native-chat/pane/actions/NativeChatCopyOrcaSessionIdMenuItem'
+import type { TerminalPaneFavoriteSession } from './use-terminal-pane-favorite-session'
 
 type TerminalContextMenuProps = {
   open: boolean
@@ -90,6 +93,8 @@ type TerminalContextMenuProps = {
   onCopyAgentSessionId: () => void
   /** Copies `orca_session_id:<id>` from the pane's host; absent where the menu has no agent. */
   agentIdCopy?: TerminalPaneAgentIdCopy
+  /** Favorites the pane's provider session into Agent Session History; absent where it names none. */
+  favoriteSession?: TerminalPaneFavoriteSession | null
   onRestoreTerminalFocus: () => void
 }
 
@@ -190,7 +195,8 @@ function TerminalContextMenuItems({
   onCopyPaneId,
   canCopyAgentSessionId,
   onCopyAgentSessionId,
-  agentIdCopy
+  agentIdCopy,
+  favoriteSession
 }: TerminalContextMenuProps): React.JSX.Element {
   const t = useTranslate()
   // Why: one primary binding prevents Windows/Linux shortcut labels from forcing row wraps.
@@ -351,6 +357,17 @@ function TerminalContextMenuItems({
             )
           }}
         />
+      ) : null}
+      {favoriteSession ? (
+        <DropdownMenuItem onSelect={favoriteSession.onToggle}>
+          {favoriteSession.isFavorite ? <StarOff /> : <Star />}
+          {favoriteSession.isFavorite
+            ? t(
+                'components.terminalPane.TerminalContextMenu.unfavoriteSession',
+                'Remove from favorites'
+              )
+            : t('components.terminalPane.TerminalContextMenu.favoriteSession', 'Favorite session')}
+        </DropdownMenuItem>
       ) : null}
       <DropdownMenuItem onSelect={onCopyTerminalId}>
         <Copy />

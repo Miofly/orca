@@ -76,6 +76,7 @@ export function TerminalPaneSurface({
     managedPanes,
     managerRef,
     menuAgentIds,
+    menuFavoriteSession,
     menuPaneHasCustomTitle,
     openQuickCommandEditor,
     paneCount,
@@ -252,6 +253,7 @@ export function TerminalPaneSurface({
             canClearPaneTitle={menuPaneHasCustomTitle}
             onCopyTerminalId={() => void contextMenu.onCopyTerminalId()}
             onCopyPaneId={contextMenu.onCopyPaneId}
+            favoriteSession={menuFavoriteSession}
             {...terminalPaneMenuAgentIdProps(contextMenu, menuAgentIds)}
           />
         </Suspense>
